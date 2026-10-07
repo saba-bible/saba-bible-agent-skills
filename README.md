@@ -8,7 +8,7 @@ Works with **Cursor** (primary), **Claude Code**, **Codex**, and any agent that 
 
 ## Prerequisite: the Saba MCP server
 
-The skills call the `saba` MCP tools (`list_resources`, `install`, `read`, `read_commentary`, `search_vector`, `search_lexical`). The server must be registered with your agent before a skill can do anything; each skill checks for it first and, if it is missing, walks through this install instead of answering from memory. Install the server once (`npm i -g` is the short form):
+The skills call the `saba` MCP tools (`list_resources`, `install`, `read`, `read_commentary`, `search_vector`, `search_lexical`). The server must be registered with your agent before a skill can do anything; each skill checks for it first and, if it is missing, walks through this install instead of answering from memory. Install [saba-bible-mcp](https://www.npmjs.com/package/saba-bible-mcp) once (`npm i -g` is the short form):
 
 ```bash
 npm install -g saba-bible-mcp
@@ -110,4 +110,5 @@ skills/
 AGENTS.md               conventions for agents editing this repo
 ```
 
-Modeled on [mattpocock/skills](https://github.com/mattpocock/skills).
+
+Web app and MCP source: [saba-bible/saba](https://github.com/saba-bible/saba).
