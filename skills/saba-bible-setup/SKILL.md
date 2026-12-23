@@ -23,6 +23,7 @@ Call `list_resources({kind})` when the user asks for one shelf; otherwise call `
   - `en_ult` → `search-en-ult`
   - `book/wcf`, `book/wlc`, `book/wsc` → `search-en-wcf`, `search-en-wlc`, `search-en-wsc`, respectively
   - `book/schaff-nicea`, `book/schaff-chalcedon`, `book/schaff-heidelberg` → `search-en-schaff-nicea`, `search-en-schaff-chalcedon`, `search-en-schaff-heidelberg`, respectively
+  - `book/bfm2000` → `search-en-bfm2000`
 
   Do not guess if the index cannot be identified; report the gap. A selected Book without a usable index can be searched with `grep_book`. For exact Bible wording only, do not add `search-en-ult` or any other index unless explicitly requested.
 
