@@ -26,7 +26,7 @@ Then register it with your agent. Cursor: Settings, MCP, or `.cursor/mcp.json`. 
 }
 ```
 
-Bible content is downloaded on first use: the skills call `install` for the resources they need. The ULT search index is about 220 MB; the rest is a few MB each.
+Open content is downloaded on first use: the skills call `install` for the resources they need. The ULT search index includes the shared encoder and is about 220 MB. For your own resources, give the setup skill an existing IPFS or IPNS ZIP address; `download_ipns` saves it to the local MCP cache. `list_resources` shows open catalog rows alongside installed personal resources, optionally filtered by kind.
 
 ## Installation
 
@@ -65,6 +65,7 @@ Copy a folder from `skills/` into your agent's skill directory (`.cursor/skills/
 
 All skills are **model-invoked**: the agent reaches for them on its own when a question fits, and you can also name them directly.
 
+- **[saba-bible-setup](./skills/saba-bible-setup/SKILL.md)**: Browse the catalog and stock a local study library with selected open resources, relevant Search indexes, and personal ZIPs from supplied addresses.
 - **[saba-bible-search](./skills/saba-bible-search/SKILL.md)**: Find verses on a topic, an exact or half-remembered phrase, or cross-references to a passage. `search_vector` covers every installed Search index; `search_lexical` is for exact words in a specific Bible. Every reported verse was read in that session.
 - **[saba-bible-exegesis](./skills/saba-bible-exegesis/SKILL.md)**: Exegete a passage from the text out. Reads ULT, UST, and the Hebrew or Greek, pulls Translation Notes and the commentaries on the span, finds intertext by search, folds in your own notes from the repo, and writes up observations, synthesis, and gaps with a citation on every claim.
 - **[saba-bible-theology](./skills/saba-bible-theology/SKILL.md)**: Reason about a doctrine or theological question from Scripture gathered by search, the Westminster Standards' Scripture proofs, and the commentaries. Separates what the texts say, what follows from them, what the confessions say, and what the resources leave open.
@@ -95,6 +96,9 @@ Lexicons (`en_tw`, `bundled/bdb`, `bundled/thayer`, LSJ), grammars, the confessi
 
 ```
 skills/
+  saba-bible-setup/
+    SKILL.md
+    agents/openai.yaml
   saba-bible-search/
     SKILL.md            the skill
     agents/openai.yaml  Codex UI metadata
@@ -110,5 +114,6 @@ skills/
 AGENTS.md               conventions for agents editing this repo
 ```
 
+Check skill structure and registrations with `node scripts/check-skills.mjs`.
 
 Web app and MCP source: [saba-bible/saba](https://github.com/saba-bible/saba).
