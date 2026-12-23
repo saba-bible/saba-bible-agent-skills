@@ -7,17 +7,17 @@ description: Search the Bible for verses. Use when the user asks for verses on a
 
 Report verses you have read. A search hit is a **candidate** until that read.
 
-If the `saba` tools are absent from your tool list, follow Prerequisite, then start step 1.
+Check for `list_resources` with `kind`, `install`, `read`, `search_vector`, and `search_lexical`. If any is missing, follow Prerequisite, then start step 1.
 
 ## The grounding rule
 
-**Allowed sources**: output of the Saba MCP tools (`search_vector`, `search_lexical`, `read`, `list_resources`, `install`), and files already in the user's repository.
+**Allowed sources**: output of the Saba MCP tools, and files already in the user's repository.
 
 **Not allowed**: web search or fetch, other MCP servers, and verses recited from memory.
 
-**Citations**: every reported verse carries its resource id and reference, `[en_ult PSA 23:1]`. A verse enters the report only after you `read` it in this session.
+**Citations**: every reported verse and interpretive claim cites a resource id and reference (`[en_ult PSA 23:1]`) or a repo path as appropriate. A verse enters the report only after you `read` it in this session.
 
-**Gaps**: when these searches do not find it, say "not found by the searches run".
+**Gaps**: when these searches do not find it, say "not found by the searches run". Name the relevant resource id when known.
 
 ## Workflow
 
@@ -27,26 +27,27 @@ If the `saba` tools are absent from your tool list, follow Prerequisite, then st
 |---|---|
 | A topic, idea, or question ("verses about hope") | `search_vector` |
 | Exact words, a quote, or a half-remembered line | `search_lexical` with those words |
-| A specific Bible (`eng_esv`, `hbo_uhb`, `el-x-koine_ugnt`) | `search_lexical` with `resource` set |
 | A bare reference ("Romans 8:28") | `read` it. For its meaning, use `saba-bible-exegesis` |
 
 A reference you remember is a **direct lookup**: `read` it, and if it holds, report it under Direct lookup.
 
-**Done when** the query sits in one row and that row's tool is the one you will call.
+Call `list_resources({kind:"Bible"})` and use the returned Bible rows to resolve a requested version by title or id, including installed personal Bibles. If no version was named, use `en_ult` as the default. For lexical search, pass the chosen Bible id as `resource`; for topic search, use vector leads and read the kept verses in the chosen Bible. Install the chosen Bible only if missing and `open: true`, using `install({ids:[resource]})`. If a requested personal Bible is not installed, name the gap and ask for its IPFS or IPNS address through the setup skill; do not silently substitute another version.
+
+**Done when** the query has a tool and a verified Bible id, or the requested Bible gap is reported.
 
 ### 2. Search
 
-When the row says `search_vector`, call it with the user's words, `limit` 20 (30 for a broad topic). Call it straight away. It errors if the model is missing, and that error is the signal to install.
+When the row says `search_vector`, call it with the user's words and `limit` 20. It errors if the model is missing, and that error is the signal to install.
 
-`search_vector` searches every Search index already on the machine. `search-en-ult` is the model plus the ULT index. Westminster and Schaff are separate ids (`search-en-wcf`, `search-en-wlc`, `search-en-wsc`, `search-en-schaff-nicea`, `search-en-schaff-chalcedon`, `search-en-schaff-heidelberg`); they appear in the hits only after they are installed.
+`search_vector` searches installed indexes. For this skill retain only Bible hits with verse coordinates; Book `locus` hits are not verses. `search-en-ult` supplies the shared model and ULT index; it is the only index this skill installs.
 
 On the error "Topic search model is not downloaded":
 
 1. Tell the user `search-en-ult` is about 220 MB, downloaded once.
-2. Call `install` with `{"ids": ["search-en-ult"]}`. Wait for it to return.
+2. Verify `search-en-ult` is open in `list_resources({kind:"Search"})`. Call `install` with `{"ids": ["search-en-ult"]}`. Wait for it to return.
 3. Call `search_vector` again with the same query.
 
-If the user declines, or the tool returns any other error, call `search_lexical` and label the results **lexical-only**. Say what the other error was.
+If the user declines, the index is unavailable, or installation or vector search fails, call `search_lexical` and label the results **lexical-only**. Report the reason.
 
 When the row says `search_lexical`, call that and skip the install path.
 
@@ -64,9 +65,9 @@ Merge candidates and drop duplicates.
 
 ### 4. Read every candidate you will report
 
-`read` each one on its Bible with a verse or two either side. A ULT hit is `en_ult`. A hit that carries a locus is read with `read_commentary` on its resource. Drop a candidate that in context is about something else, and note why in one line. Keep a one-line reason, from that read, for each one you keep.
+`read` each one with a verse or two either side, using the Bible that supplied the lead for matching context. Map an ULT vector hit (`en-ult`) to the Bible id `en_ult`. When the user chose another version, also `read` the kept references in that version and quote from that read. If a verse cannot be read in the chosen version, report that gap rather than presenting wording from another Bible as its own. Drop a candidate that in context is about something else, and note why in one line. Keep a one-line reason, from the read, for each one you keep.
 
-When `list_resources` shows another Bible installed, you may `read` the kept verses there too so the user sees familiar wording. Cite that id.
+When another Bible is preferred in the user's notes and is installed, you may also `read` the kept verses there. Cite only the version or versions actually read for the wording you give.
 
 Report as many as the user asked for. Otherwise keep 10 to 15.
 
@@ -108,16 +109,16 @@ Order by relevance from the reads. Group Verses by sub-theme when there are more
 
 ## Prerequisite: the Saba MCP server
 
-Install and register the server, then continue the workflow:
+If Saba is missing or is already registered but lacks a required tool or argument, install or update `saba-bible-mcp`:
 
 ```bash
-npm i -g saba-bible-mcp
+npm i -g saba-bible-mcp@latest
 ```
 
-Then add it to the agent's MCP config (Cursor: `.cursor/mcp.json` or Settings, MCP; Claude Code: `claude mcp add saba -- saba-bible-mcp`; Codex: `~/.codex/config.toml`) and ask the user to reload MCP servers:
+Register it if missing (Cursor: Settings, MCP, or `.cursor/mcp.json`; Claude Code: `claude mcp add saba -- saba-bible-mcp`; Codex: `~/.codex/config.toml`):
 
 ```json
 { "mcpServers": { "saba": { "command": "saba-bible-mcp" } } }
 ```
 
-The agent client spawns `saba-bible-mcp`. It speaks stdio JSON-RPC, so leave it to the client. Bible content is not in the package; `install` downloads it on first use.
+Reload MCP so the client spawns the updated server. Continue only when the required surface is available; if the host cannot install, configure, or reload it, explain what the user needs to do and stop.

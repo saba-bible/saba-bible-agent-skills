@@ -2,19 +2,19 @@
 
 Agent skills for grounded Bible study on [Saba](https://app.saba.bible) resources.
 
-Every skill here reads Scripture, notes, and commentaries through the Saba MCP server and cites what it read. No web search. No answers from the model's memory. If a Saba resource does not cover something, the skill says so instead of filling the gap.
+Set up a local library, then study Scripture with Bible texts, notes, lexica, and Books from the Saba MCP server. Study skills cite what they read. No web search. No answers from the model's memory. If a Saba resource does not cover something, the skill says so instead of filling the gap.
 
 Works with **Cursor** (primary), **Claude Code**, **Codex**, and any agent that reads `SKILL.md` files.
 
 ## Prerequisite: the Saba MCP server
 
-The skills call the `saba` MCP tools (`list_resources`, `install`, `read`, `read_commentary`, `search_vector`, `search_lexical`). The server must be registered with your agent before a skill can do anything; each skill checks for it first and, if it is missing, walks through this install instead of answering from memory. Install [saba-bible-mcp](https://www.npmjs.com/package/saba-bible-mcp) once (`npm i -g` is the short form):
+The skills use the `saba` MCP server. Install or update [saba-bible-mcp](https://www.npmjs.com/package/saba-bible-mcp) before using them:
 
 ```bash
-npm install -g saba-bible-mcp
+npm install -g saba-bible-mcp@latest
 ```
 
-Then register it with your agent. Cursor: Settings, MCP, or `.cursor/mcp.json`. Claude Code: `claude mcp add saba -- saba-bible-mcp`. Codex: `~/.codex/config.toml`. The agent client spawns `saba-bible-mcp`. It speaks stdio JSON-RPC, so leave it to the client.
+Then register it with your agent. Cursor: Settings, MCP, or `.cursor/mcp.json`. Claude Code: `claude mcp add saba -- saba-bible-mcp`. Codex: `~/.codex/config.toml`. The agent client spawns `saba-bible-mcp` over stdio JSON-RPC.
 
 ```json
 {
@@ -25,6 +25,8 @@ Then register it with your agent. Cursor: Settings, MCP, or `.cursor/mcp.json`. 
   }
 }
 ```
+
+If an existing registration lacks kind-filtered listing or the tools below, update the server and reload MCP in your agent. If you installed skills by copying them or with `skills.sh`, refresh those files to pick up changed skills and the two new ones. The new workflows require the companion personal-library MCP changes; an older server cannot provide them.
 
 Open content is downloaded on first use: the skills call `install` for the resources they need. The ULT search index includes the shared encoder and is about 220 MB. For your own resources, give the setup skill an existing IPFS or IPNS ZIP address; `download_ipns` saves it to the local MCP cache. `list_resources` shows open catalog rows alongside installed personal resources, optionally filtered by kind.
 
@@ -66,10 +68,10 @@ Copy a folder from `skills/` into your agent's skill directory (`.cursor/skills/
 All skills are **model-invoked**: the agent reaches for them on its own when a question fits, and you can also name them directly.
 
 - **[saba-bible-setup](./skills/saba-bible-setup/SKILL.md)**: Browse the catalog and stock a local study library with selected open resources, relevant Search indexes, and personal ZIPs from supplied addresses.
-- **[saba-bible-search](./skills/saba-bible-search/SKILL.md)**: Find verses on a topic, an exact or half-remembered phrase, or cross-references to a passage. `search_vector` covers every installed Search index; `search_lexical` is for exact words in a specific Bible. Every reported verse was read in that session.
+- **[saba-bible-search](./skills/saba-bible-search/SKILL.md)**: Find verses on a topic, an exact or half-remembered phrase, or cross-references to a passage. Reads each reported verse in context, including in the reader's chosen Bible when installed.
 - **[saba-bible-word-study](./skills/saba-bible-word-study/SKILL.md)**: Show a card for each matching lemma, with tags, corpus-specific lexicon excerpts, ULT translation counts, and paged occurrences.
-- **[saba-bible-exegesis](./skills/saba-bible-exegesis/SKILL.md)**: Exegete a passage from the text out. Reads ULT, UST, and the Hebrew or Greek, pulls Translation Notes and the commentaries on the span, finds intertext by search, folds in your own notes from the repo, and writes up observations, synthesis, and gaps with a citation on every claim.
-- **[saba-bible-theology](./skills/saba-bible-theology/SKILL.md)**: Reason about a doctrine or theological question from Scripture gathered by search, the Westminster Standards' Scripture proofs, and the commentaries. Separates what the texts say, what follows from them, what the confessions say, and what the resources leave open.
+- **[saba-bible-exegesis](./skills/saba-bible-exegesis/SKILL.md)**: Read a passage in context with installed critical texts or open originals, verse notes, commentaries, cross-references, and a word study when a lemma matters.
+- **[saba-bible-theology](./skills/saba-bible-theology/SKILL.md)**: Reason from Scripture, Westminster proof texts, commentaries, and relevant sections from every installed Book searched by index or local grep.
 
 ## The grounding rule
 
@@ -77,21 +79,25 @@ Each skill carries the same contract:
 
 1. **Allowed sources**: output of the Saba MCP tools, and files already in the user's repository.
 2. **Not allowed**: web search or fetch, other MCP servers, and the model's own recollection of commentaries, lexicons, scholarship, or original-language meanings.
-3. **Every interpretive claim is cited** to a Saba resource id and reference (`[en_tn ROM 8:28]`, `[en_calvin JHN 1:1]`) or a repo path (`[notes/romans.md]`).
-4. **Gaps are reported, not filled.** "Not covered by the installed Saba resources" is a valid answer.
-5. **If the Saba tools are not available**, the skill stops, installs and registers the MCP server (see Prerequisite above), and continues only once the tools are present. It does not fall back to memory.
+3. **Every interpretive claim is cited** to a Saba resource id and reference, entry key, or Book unit, or to a repo path (`[en_tn ROM 8:28]`, `[notes/romans.md]`). Search hits and grep snippets are leads, not citations.
+4. **Gaps are reported, not filled.** Name the resource id when known. "Not covered by the installed Saba resources" is a valid answer.
+5. **If the required Saba tools are not available**, the skill stops to install or update and register the MCP server (see Prerequisite above). It continues only when the required tools are present, never from memory.
 
 ## What the skills can read
 
 | Kind | Ids | Tool |
 |------|-----|------|
 | English Bibles | `en_ult` (literal), `en_ust` (simplified); ESV, NIV, etc. only if the user has downloaded them via `download_ipns` | `read`, `search_lexical` |
-| Original texts | `hbo_uhb` (Hebrew), `el-x-koine_ugnt` (Greek NT), `el-x-koine_sr`, `grc_tr`, `grc_lxx` (Septuagint), Targums | `read`, `search_lexical` |
+| Original texts | Installed `hbo_bhs` (Hebrew) or `grc_na28` (Greek NT); open fallbacks `hbo_uhb` and `el-x-koine_ugnt` | `read`, `search_lexical` |
 | Verse notes | `en_tn` (Translation Notes), `en_tq` (Translation Questions), `en_mhc` (Matthew Henry), `en_calvin` (Calvin), `en_kd` (Keil and Delitzsch, OT) | `read_commentary` |
 | Confessional proofs | `en_wcf`, `en_wlc`, `en_wsc` (Westminster Confession, Larger and Shorter Catechism, by proof text) | `read_commentary` |
-| Topic search | Every installed Search index. `search-en-ult` is the model plus the ULT index; Westminster and Schaff are separate ids (`search-en-wcf`, `search-en-wlc`, `search-en-wsc`, `search-en-schaff-nicea`, `search-en-schaff-chalcedon`, `search-en-schaff-heidelberg`) | `search_vector` |
+| Word tags and alignments | Tagged Bible verses, including NA28/UGNT, UHB, and ULT alignment; occurrences and translation counts use `en_ult` | `read_words`, `read_occurrences` |
+| Lexicon entries | Supported installed lexica, e.g. `en_ugl`, `en_uhl`, `bundled/lsj`, `bundled/bdb`, and installed personal lexica such as `bundled/bdag` | `read_lexicon` |
+| Book units | Installed Books, e.g. `book/wcf`, `book/wlc`, `book/wsc`, and `book/schaff-nicea` | `read_book`; find leads with `search_vector` or `grep_book` |
+| Topic search | Installed Search indexes. `search-en-ult` supplies the model and ULT index; other indexes have separate catalog ids | `search_vector` |
+| Reading plans | Installed plans, e.g. `plan/mcheyne` | `reading_plan`, then `read` for the verses |
 
-Lexicons (`en_tw`, `bundled/bdb`, `bundled/thayer`, LSJ), grammars, the confession and catechism texts as books, and Open Bible Stories are listed by `list_resources` but not yet readable through the MCP. The skills do not substitute memory for them.
+Grammars and standalone Open Bible Stories can be listed but do not have a read tool. The skills do not substitute memory for them.
 
 ## Repository layout
 
@@ -118,6 +124,6 @@ skills/
 AGENTS.md               conventions for agents editing this repo
 ```
 
-Check skill structure and registrations with `node scripts/check-skills.mjs`.
+Check skill structure, registrations, and card labels with `node scripts/check-skills.mjs`. For agent workflow checks with the companion MCP, see [Skill contract checks](./scripts/skill-contract-checks.md).
 
 Web app and MCP source: [saba-bible/saba](https://github.com/saba-bible/saba).
