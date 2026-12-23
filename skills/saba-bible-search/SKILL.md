@@ -115,10 +115,15 @@ If Saba is missing or is already registered but lacks a required tool or argumen
 npm i -g saba-bible-mcp@latest
 ```
 
-Register it if missing (Cursor: Settings, MCP, or `.cursor/mcp.json`; Claude Code: `claude mcp add saba -- saba-bible-mcp`; Codex: `~/.codex/config.toml`):
+If it is not registered, use your client's command:
+
+- Claude Code: `claude mcp add saba -- saba-bible-mcp`
+- Codex: `codex mcp add saba -- saba-bible-mcp`
+
+In Cursor only, add this JSON in Settings > MCP or `.cursor/mcp.json`:
 
 ```json
 { "mcpServers": { "saba": { "command": "saba-bible-mcp" } } }
 ```
 
-Reload MCP so the client spawns the updated server. Continue only when the required surface is available; if the host cannot install, configure, or reload it, explain what the user needs to do and stop.
+Pause the workflow and reload MCP or restart the client so it spawns the updated server. Recheck the required tools and arguments before resuming. If they are still missing or the client needs the user to finish setup, explain the next action and stop.

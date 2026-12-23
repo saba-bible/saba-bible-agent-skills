@@ -17,7 +17,7 @@ Call `list_resources({kind})` when the user asks for one shelf; otherwise call `
 
 ## 2. Choose the set
 
-- **Explicit ids or addresses:** Skip the quiz. Resolve ids against the catalog and keep already installed ids in the report without re-downloading. If a requested personal resource is not installed and has no supplied address, ask for its IPFS or IPNS ZIP address. Report unknown ids without guessing.
+- **Explicit ids or addresses:** Skip the quiz. Resolve ids against the catalog and keep already installed ids in the report without re-downloading. If a requested personal resource is not installed and has no supplied address, ask for one existing IPFS or IPNS address: a ZIP path, a direct ZIP CID, or an address supported by the server's resource metadata. Report unknown ids without guessing.
 - **No selection:** Ask a short quiz: Which reading Bible(s)? Hebrew, Greek, or neither? Which verse helps, lexica, Books, or reading plans? Topic search or exact-word search only? Ask only for answers not already supplied. Map the answers to the returned ids, and show that proposed set for confirmation before installing. Examples: `en_ult`/`en_ust` for reading, `hbo_uhb`/`el-x-koine_ugnt` for originals, `en_tn`/`en_mhc` for helps, `en_uhl`/`en_ugl` for lexica, `plan/mcheyne` for a plan. Resolve other choices from the live rows by id or title.
 - **Search:** Keep explicitly selected indexes. For requested topic search, add `search-en-ult` for the shared encoder (about 220 MB) even for a Book-only study. Add only available indexes for the resources selected for topic search. Use a Search row's `resource` if it is present and matches the selection. Otherwise confirm the pairing from the catalog title or these known pairs, checking that the index is listed:
   - `en_ult` → `search-en-ult`
@@ -30,7 +30,7 @@ Call `list_resources({kind})` when the user asks for one shelf; otherwise call `
 ## 3. Download and verify
 
 1. Call `install({ids})` with only the distinct selected ids that are not installed and whose rows show `open: true`. Skip the call if the set is empty; never omit `ids` or pass `all`.
-2. For each supplied personal ZIP address, call `download_ipns({path})` with that single address. Saba handles native IPFS and gateway fallback internally. Do not fetch it yourself, supply a second address for fallback, or ask for hosting credentials. If a downloaded personal id was selected for topic search, recheck its returned id/title against the Search shelf and install only a matching open index if needed.
+2. For each supplied personal resource address, call `download_ipns({path})` with that single address, regardless of its form. Saba handles native IPFS and gateway fallback internally. Do not fetch it yourself, supply a second address for fallback, or ask for hosting credentials. If a downloaded personal id was selected for topic search, recheck its returned id/title against the Search shelf and install only a matching open index if needed.
 3. Call `list_resources` again and report what is installed, what was already present, and what failed or still needs a personal address. Cite returned ids. Use the resulting local resources for later study.
 
 ## Prerequisite: the Saba MCP server
@@ -41,10 +41,15 @@ If Saba is missing or is already registered but lacks a required tool or argumen
 npm i -g saba-bible-mcp@latest
 ```
 
-Register it if missing (Cursor: Settings, MCP, or `.cursor/mcp.json`; Claude Code: `claude mcp add saba -- saba-bible-mcp`; Codex: `~/.codex/config.toml`):
+If it is not registered, use your client's command:
+
+- Claude Code: `claude mcp add saba -- saba-bible-mcp`
+- Codex: `codex mcp add saba -- saba-bible-mcp`
+
+In Cursor only, add this JSON in Settings > MCP or `.cursor/mcp.json`:
 
 ```json
 { "mcpServers": { "saba": { "command": "saba-bible-mcp" } } }
 ```
 
-Reload MCP so the client spawns the updated server. Continue only when the required surface is available; if the host cannot install, configure, or reload it, explain what the user needs to do and stop.
+Pause the workflow and reload MCP or restart the client so it spawns the updated server. Recheck the required tools and arguments before resuming. If they are still missing or the client needs the user to finish setup, explain the next action and stop.

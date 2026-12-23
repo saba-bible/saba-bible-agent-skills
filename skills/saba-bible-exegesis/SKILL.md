@@ -64,7 +64,7 @@ Call `read_commentary` on the passage for `en_tn`, `en_tq`, `en_mhc`, `en_calvin
 
 Where Matthew Henry, Calvin, and Keil and Delitzsch disagree, report both. A summary stays close to their words and cites the tag.
 
-When a confessional or Book witness is relevant to the passage, look up Westminster verse proofs with `read_commentary` on `en_wcf`, `en_wlc`, and `en_wsc`, installing only needed open ids. For a relevant installed Book, use its vector hits with matching `resource` and `locus` or `grep_book({resource,query})` on distinctive wording. Then `read_book({resource,unit})` for the matching locus or returned unit. Cite `[<book id> <unit>]` from the read, not the lead; report missing witnesses or failed reads.
+When a confessional or Book witness is relevant to the passage, look up Westminster verse proofs with `read_commentary` on `en_wcf`, `en_wlc`, and `en_wsc`, installing only needed open ids. For a relevant installed Book, target its exact id with `search_vector({query,resource})` if the tool supports the filter. Use vector leads with a `locus` only when `hit.bookResource ?? hit.resource` exactly matches the Book id. If vector coverage is unavailable, use `grep_book({resource,query})` on distinctive wording. Then `read_book({resource,unit})` with the exact Book id and the matching locus or returned unit. Cite `[<book id> <unit>]` from the read, not the lead; report missing witnesses or failed reads.
 
 **Done when** each of those ids has notes or a recorded "no notes".
 
@@ -143,10 +143,15 @@ If Saba is missing or is already registered but lacks a required tool or argumen
 npm i -g saba-bible-mcp@latest
 ```
 
-Register it if missing (Cursor: Settings, MCP, or `.cursor/mcp.json`; Claude Code: `claude mcp add saba -- saba-bible-mcp`; Codex: `~/.codex/config.toml`):
+If it is not registered, use your client's command:
+
+- Claude Code: `claude mcp add saba -- saba-bible-mcp`
+- Codex: `codex mcp add saba -- saba-bible-mcp`
+
+In Cursor only, add this JSON in Settings > MCP or `.cursor/mcp.json`:
 
 ```json
 { "mcpServers": { "saba": { "command": "saba-bible-mcp" } } }
 ```
 
-Reload MCP so the client spawns the updated server. Continue only when the required surface is available; if the host cannot install, configure, or reload it, explain what the user needs to do and stop.
+Pause the workflow and reload MCP or restart the client so it spawns the updated server. Recheck the required tools and arguments before resuming. If they are still missing or the client needs the user to finish setup, explain the next action and stop.

@@ -14,7 +14,12 @@ The skills use the `saba` MCP server. Install or update [saba-bible-mcp](https:/
 npm install -g saba-bible-mcp@latest
 ```
 
-Then register it with your agent. Cursor: Settings, MCP, or `.cursor/mcp.json`. Claude Code: `claude mcp add saba -- saba-bible-mcp`. Codex: `~/.codex/config.toml`. The agent client spawns `saba-bible-mcp` over stdio JSON-RPC.
+Register the server with your client. The client starts `saba-bible-mcp` over stdio.
+
+- Claude Code: `claude mcp add saba -- saba-bible-mcp`
+- Codex: `codex mcp add saba -- saba-bible-mcp`
+
+In Cursor only, add this JSON in Settings > MCP or `.cursor/mcp.json`:
 
 ```json
 {
@@ -26,9 +31,9 @@ Then register it with your agent. Cursor: Settings, MCP, or `.cursor/mcp.json`. 
 }
 ```
 
-If an existing registration lacks kind-filtered listing or the tools below, update the server and reload MCP in your agent. If you installed skills by copying them or with `skills.sh`, refresh those files to pick up changed skills and the two new ones. The new workflows require the companion personal-library MCP changes; an older server cannot provide them.
+After installing, updating, or registering the server, reload MCP or restart the client. If a skill still cannot see a required tool or argument, it stops until the updated tools are available. If you installed skills by copying them or with `skills.sh`, refresh those files to pick up changed skills and the two new ones. The new workflows require the companion personal-library MCP changes; an older server cannot provide them.
 
-Open content is downloaded on first use: the skills call `install` for the resources they need. The ULT search index includes the shared encoder and is about 220 MB. For your own resources, give the setup skill an existing IPFS or IPNS ZIP address; `download_ipns` saves it to the local MCP cache. `list_resources` shows open catalog rows alongside installed personal resources, optionally filtered by kind.
+Open content is downloaded on first use: the skills call `install` for the resources they need. The ULT search index includes the shared encoder and is about 220 MB. For your own resources, give the setup skill one existing IPFS or IPNS address per resource: a ZIP path, a direct ZIP CID, or an address supported by the server's resource metadata. All use `download_ipns({path})`, which handles transport and saves the resource to the local MCP cache. `list_resources` shows open catalog rows alongside installed personal resources, optionally filtered by kind.
 
 ## Installation
 
@@ -81,7 +86,7 @@ Each skill carries the same contract:
 2. **Not allowed**: web search or fetch, other MCP servers, and the model's own recollection of commentaries, lexicons, scholarship, or original-language meanings.
 3. **Every interpretive claim is cited** to a Saba resource id and reference, entry key, or Book unit, or to a repo path (`[en_tn ROM 8:28]`, `[notes/romans.md]`). Search hits and grep snippets are leads, not citations.
 4. **Gaps are reported, not filled.** Name the resource id when known. "Not covered by the installed Saba resources" is a valid answer.
-5. **If the required Saba tools are not available**, the skill stops to install or update and register the MCP server (see Prerequisite above). It continues only when the required tools are present, never from memory.
+5. **If a required Saba tool or argument is not available**, the skill stops to install or update, register, and reload the MCP server (see Prerequisite above). It continues only when the required tools and arguments are present, never from memory.
 
 ## What the skills can read
 

@@ -50,7 +50,7 @@ Install an open original fallback only if needed. If neither source can be read,
 
 Search each sub-question on its own, with its own reads.
 
-- `search_vector` with the question in plain words, then with two or three rephrasings and with each sub-question. Use `limit` 20. Retain verse-coordinate hits for Scripture and keep Book `resource`/`locus` hits as leads for step 6.
+- `search_vector` with the question in plain words, then with two or three rephrasings and with each sub-question. Use `limit` 20. Retain verse-coordinate hits for Scripture and keep hits with a Book `locus` as leads for step 6.
 - `search_lexical` with the key terms in the user's wording and in the ULT's wording (`justified`, `counted as righteous`).
 - Search the **counter-case**: phrasings a reader would use to argue the other way.
 
@@ -82,11 +82,11 @@ For each key passage, `read_commentary` on `en_calvin`, `en_mhc`, `en_tn`, and `
 
 ### 6. Search and read every installed Book
 
-Enumerate the `installed: true` rows from `list_resources({kind:"Book"})`; do not hardcode a list of authors or auto-install Books. Also get the Search rows. For each installed Book:
+Enumerate the `installed: true` rows from `list_resources({kind:"Book"})`; do not hardcode a list of authors or auto-install Books. For each installed Book:
 
-1. Use its index when confirmed usable. A matching installed Search row's optional `resource` can identify the Book; a `search_vector` hit with that exact Book `resource` and a `locus` also confirms coverage, even when Search rows omit `resource`. Reuse the question, sub-question and counter-case hits from step 3. If the tool declares a `resource` filter, use the Book id for a targeted query when needed; otherwise filter the returned hits by the exact Book id. A similarly named index or a hit for another Book is not evidence that this Book was searched.
-2. If the Book has no usable index, coverage cannot be confirmed, or vector search fails for it, call `grep_book({resource:<Book id>,query:<distinctive wording>})`. Try relevant terms from the question or Scripture reads for that Book. A successful empty grep means no matching units for those terms, not that the whole Book takes no position.
-3. Deduplicate relevant leads by Book id and unit. For an index lead use its `locus` as the `unit`; for a grep lead use its returned `unit`. Call `read_book({resource,unit})` for every matching section you may quote or cite. Use the returned text and cite `[<resource> <unit>]`. Never quote or cite a snippet instead of that read. Report individual books that could not be searched or matching units that could not be read, with ids and error or gap.
+1. If `search_vector` declares a `resource` filter and vector search is available, target the exact Book id with `search_vector({query,resource:<Book id>,limit:20})`. Use the question and relevant sub-question or counter-case wording. Also reuse matching unscoped leads from step 3. For either result shape, accept a hit only if it has a `locus` and `hit.bookResource ?? hit.resource` exactly matches the installed Book id. Unscoped legacy hits may have bare `resource` ids; do not guess a mapping from a bare id or a similarly named index.
+2. If the Book has no usable index, the targeted call fails, or no exact match from vector search provides coverage, call `grep_book({resource:<Book id>,query:<distinctive wording>})`. Try relevant terms from the question or Scripture reads for that Book. A successful empty grep means no matching units for those terms, not that the whole Book takes no position.
+3. Deduplicate relevant leads by Book id and unit. For an index lead use `hit.bookResource ?? hit.resource` as `resource` and its `locus` as `unit`; for a grep lead use the searched Book id and its returned `unit`. Call `read_book({resource,unit})` for every matching section you may quote or cite. Use the returned text and cite `[<resource> <unit>]`. Never quote or cite a snippet instead of that read. Report individual books that could not be searched or matching units that could not be read, with ids and error or gap.
 
 **Done when** every installed Book has documented index or grep coverage (or a named gap), and each cited Book unit has a successful `read_book`.
 
@@ -152,10 +152,15 @@ If Saba is missing or is already registered but lacks a required tool or argumen
 npm i -g saba-bible-mcp@latest
 ```
 
-Register it if missing (Cursor: Settings, MCP, or `.cursor/mcp.json`; Claude Code: `claude mcp add saba -- saba-bible-mcp`; Codex: `~/.codex/config.toml`):
+If it is not registered, use your client's command:
+
+- Claude Code: `claude mcp add saba -- saba-bible-mcp`
+- Codex: `codex mcp add saba -- saba-bible-mcp`
+
+In Cursor only, add this JSON in Settings > MCP or `.cursor/mcp.json`:
 
 ```json
 { "mcpServers": { "saba": { "command": "saba-bible-mcp" } } }
 ```
 
-Reload MCP so the client spawns the updated server. Continue only when the required surface is available; if the host cannot install, configure, or reload it, explain what the user needs to do and stop.
+Pause the workflow and reload MCP or restart the client so it spawns the updated server. Recheck the required tools and arguments before resuming. If they are still missing or the client needs the user to finish setup, explain the next action and stop.
