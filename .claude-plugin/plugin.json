@@ -18,6 +18,7 @@
   "skills": [
     "./skills/saba-bible-setup",
     "./skills/saba-bible-search",
+    "./skills/saba-bible-word-study",
     "./skills/saba-bible-exegesis",
     "./skills/saba-bible-theology"
   ]

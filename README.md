@@ -67,6 +67,7 @@ All skills are **model-invoked**: the agent reaches for them on its own when a q
 
 - **[saba-bible-setup](./skills/saba-bible-setup/SKILL.md)**: Browse the catalog and stock a local study library with selected open resources, relevant Search indexes, and personal ZIPs from supplied addresses.
 - **[saba-bible-search](./skills/saba-bible-search/SKILL.md)**: Find verses on a topic, an exact or half-remembered phrase, or cross-references to a passage. `search_vector` covers every installed Search index; `search_lexical` is for exact words in a specific Bible. Every reported verse was read in that session.
+- **[saba-bible-word-study](./skills/saba-bible-word-study/SKILL.md)**: Show a card for each matching lemma, with tags, corpus-specific lexicon excerpts, ULT translation counts, and paged occurrences.
 - **[saba-bible-exegesis](./skills/saba-bible-exegesis/SKILL.md)**: Exegete a passage from the text out. Reads ULT, UST, and the Hebrew or Greek, pulls Translation Notes and the commentaries on the span, finds intertext by search, folds in your own notes from the repo, and writes up observations, synthesis, and gaps with a citation on every claim.
 - **[saba-bible-theology](./skills/saba-bible-theology/SKILL.md)**: Reason about a doctrine or theological question from Scripture gathered by search, the Westminster Standards' Scripture proofs, and the commentaries. Separates what the texts say, what follows from them, what the confessions say, and what the resources leave open.
 
@@ -102,6 +103,9 @@ skills/
   saba-bible-search/
     SKILL.md            the skill
     agents/openai.yaml  Codex UI metadata
+  saba-bible-word-study/
+    SKILL.md
+    agents/openai.yaml
   saba-bible-exegesis/
     SKILL.md
     agents/openai.yaml

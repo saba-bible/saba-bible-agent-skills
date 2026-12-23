@@ -30,4 +30,13 @@ for (const name of names) {
   assert.doesNotMatch(skill + metadata, /\u2014/, name);
 }
 assert.doesNotMatch(readme + read("AGENTS.md") + plugin.description, /\u2014/);
+assert(names.includes("saba-bible-word-study"), "Missing word study skill");
+const wordStudy = read("skills/saba-bible-word-study/SKILL.md");
+const card = wordStudy.match(/```text\r?\n(WORD STUDY[\s\S]*?)\r?\n```/)?.[1] ?? "";
+assert.deepEqual(
+  card.split(/\r?\n/).filter((line) => /^[A-Za-z]/.test(line)).map((line) => line.split(/ {2,}/)[0]),
+  ["WORD STUDY", "lemma", "strong", "morph", "original", "ref", "text", "gloss",
+    "LEXICA", "TRANSLATION", "OCCURRENCES"],
+  "Word study card labels and order",
+);
 console.log(`Checked ${names.length} model-invoked skills and their registrations.`);
