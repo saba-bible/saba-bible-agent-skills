@@ -7,13 +7,13 @@ description: Exegesis of one Bible passage. Use when the user asks what a specif
 
 Exegete a passage from the text out. Every observation cites the resource and reference it came from.
 
-If the `saba` tools are absent from your tool list, follow Prerequisite, then start step 1.
+Check for `list_resources` with `kind`, `install`, `read`, `read_commentary`, `search_vector`, and `search_lexical`. For a word study also check `read_words`, `read_occurrences`, and `read_lexicon`; for Book witnesses check `search_books`, `lookup_book_scripture`, `grep_book`, and `read_book`. If a required tool is missing, follow Prerequisite.
 
 ## The grounding rule
 
 **Allowed sources**
 
-- Output of the Saba MCP tools: `read`, `read_commentary`, `search_vector`, `search_lexical`, `list_resources`, `install`.
+- Output of the Saba MCP tools. Search and grep results are leads, not citations.
 - Files already in the user's repository (notes, outlines, prior studies).
 
 **Not allowed**: web search or fetch, any other MCP server, and recollection of commentaries, lexicons, scholarship, or what a Hebrew or Greek word means.
@@ -36,23 +36,23 @@ A topic with no reference belongs to `saba-bible-theology`.
 
 ### 2. Make sure the resources are installed
 
-Call `list_resources`. Then `install` the ids below that show `installed: false`.
+Call `list_resources({})` and use the grouped rows. Install only the required missing ids below whose rows show `open: true`.
 
 - Always: `en_ult`, `en_ust`, `en_tn`, `en_tq`.
-- Old Testament: `hbo_uhb`, `en_kd`, `en_mhc`, `en_calvin`.
-- New Testament: `el-x-koine_ugnt`, `en_mhc`, `en_calvin`.
+- Old Testament: `en_kd`, `en_mhc`, `en_calvin`. Prefer installed `hbo_bhs` for the text. If absent, use `hbo_uhb`, installing it if available.
+- New Testament: `en_mhc`, `en_calvin`. Prefer installed `grc_na28` for the text. If absent, use `el-x-koine_ugnt`, installing it if available.
 
-Pass those ids. Leave `all` unused; it downloads every free resource. A copyrighted Bible already installed (`eng_esv`, `eng_niv2011`, ...) is read and cited by its id.
+Pass those ids explicitly, not `all`. A requested personal Bible already installed (`eng_esv`, `eng_niv2011`, ...) is read and cited by its returned id. For a missing personal text, name the gap; neither attempt an open install nor invent a download address.
 
-**Done when** each id in the matching list is installed.
+**Done when** each required resource is installed or its install gap is recorded.
 
 ### 3. Read the text
 
 - `read` `en_ult` for the **context span**, and note where the **passage** sits in it.
 - `read` `en_ust` for the passage. Where UST renders differently from ULT, record the difference.
-- `read` the original (`hbo_uhb` or `el-x-koine_ugnt`) for the passage. Quote it as returned.
+- `read` the original chosen in step 2 for the passage. If the installed critical text has no readable span, report that gap and try the corresponding open fallback, installing it if available. Quote the successful read and cite its actual id. If neither source can be read, name both original-text gaps and omit the original quotation.
 
-Quote the Hebrew or Greek. A gloss, parsing, or semantic claim comes from a note: `en_tn` glosses words; `en_kd` and `en_calvin` discuss the original.
+When the interpretation turns on a lemma, invoke the model-invoked `saba-bible-word-study` skill with the reference and the seed identified from the read. Include its card when useful; cite what it read for any gloss, parse, or semantic claim. If it is unavailable in the client, use `read_words` on NA28/UGNT for Greek or UHB/ULT alignment for Hebrew, and use `read_lexicon` on applicable installed lexica with the returned key. Keep tag citations separate from BHS quotations; BHS is not the tag source. Cite a note such as `en_tn`, `en_kd`, or `en_calvin` for what it says about the original. If the required evidence is absent, mark the word-level gap.
 
 **Done when** `en_ult` (context span), `en_ust` (passage), and the original (passage) have each been read or named as not installed.
 
@@ -64,25 +64,27 @@ Call `read_commentary` on the passage for `en_tn`, `en_tq`, `en_mhc`, `en_calvin
 
 Where Matthew Henry, Calvin, and Keil and Delitzsch disagree, report both. A summary stays close to their words and cites the tag.
 
+When a confessional or Book witness is relevant to the passage, look up Westminster verse proofs with `read_commentary` on `en_wcf`, `en_wlc`, and `en_wsc`, installing only needed open ids. Call `lookup_book_scripture` with the passage book and chapter, and `search_books` with distinctive wording from the passage. For a Book that has a search index, target its exact id with `search_vector({query,resource})` if the tool supports the filter. Use vector leads with a `locus` only when `hit.bookResource ?? hit.resource` exactly matches the Book id. If a Book produced no phrase or index lead, use `grep_book({resource,query})` on distinctive wording. Then `read_book` with the exact Book id and the matching locus, returned unit, or index-link unit. Pass the returned `query` on an EPUB phrase lead. Cite `[<book id> <unit>]` from the read, not the lead; report missing witnesses or failed reads.
+
 **Done when** each of those ids has notes or a recorded "no notes".
 
 ### 5. Find intertext
 
 - `search_lexical` with a distinctive 2 to 4 word phrase from the ULT.
-- `search_lexical` with `resource` set to the original and the exact form quoted in step 3. Report it as a form match: the same written string.
+- If an original was read, `search_lexical` with that `resource` and the exact form quoted in step 3. Report it as a form match: the same written string.
 - `search_vector` with the passage's idea in plain words. It searches every Search index already installed.
 
 On the error "Topic search model is not downloaded":
 
 1. Tell the user `search-en-ult` is about 220 MB, downloaded once.
-2. Call `install` with `{"ids": ["search-en-ult"]}`. Wait for it to return.
+2. Verify it is open in the Search rows. Call `install` with `{"ids": ["search-en-ult"]}`. Wait for it to return.
 3. Call `search_vector` again with the same query.
 
-If the user declines, the intertext is lexical-only and the write-up says the index was not installed.
+If the user declines, the index is unavailable, or installation or vector search fails, the intertext is lexical-only; report the reason.
 
-A hit is a candidate until you `read` it in its own context. Drop a candidate that is about something else.
+A Bible hit is a candidate until you `read` it in its own context; map the ULT vector hit `en-ult` to `en_ult`. A Book hit belongs with Book witnesses, not verse intertext. Drop a candidate that is about something else.
 
-**Done when** the phrase search, the form search, and the vector search have each returned or the declined index is named, and every intertext line has a context read.
+**Done when** each search has returned or its gap is named, and every intertext line has a context read.
 
 ### 6. Read the user's own notes
 
@@ -108,9 +110,12 @@ Keep the sections. Mark a section empty when it is empty.
 ## Observations, verse by verse
 ### <ref>
 - ULT / UST: <difference in rendering, if any> [en_ult ...] [en_ust ...]
-- Original: <quoted form> ... <what a note says about it> [en_tn ...]
+- Original: <quoted form> [<original id> <ref>]. <What the tag, lexicon, or note says> [<source id> <ref or key>]
 - Notes: <en_tn / en_tq points> [en_tn ...]
 - Commentary: <Matthew Henry, Calvin, Keil and Delitzsch, each on its own line> [en_mhc ...] [en_calvin ...] [en_kd ...]
+
+## Word study and other witnesses
+<Include any relevant card, Westminster proofs, or Book sections read, each with its citation.>
 
 ## Intertext
 - <ref>: <what it shares with the passage, from the read> [en_ult ...]
@@ -132,16 +137,21 @@ Keep the sections. Mark a section empty when it is empty.
 
 ## Prerequisite: the Saba MCP server
 
-Install and register the server, then continue the workflow:
+If Saba is missing or is already registered but lacks a required tool or argument, install or update `saba-bible-mcp`:
 
 ```bash
-npm i -g saba-bible-mcp
+npm i -g saba-bible-mcp@latest
 ```
 
-Then add it to the agent's MCP config (Cursor: `.cursor/mcp.json` or Settings, MCP; Claude Code: `claude mcp add saba -- saba-bible-mcp`; Codex: `~/.codex/config.toml`) and ask the user to reload MCP servers:
+If it is not registered, use your client's command:
+
+- Claude Code: `claude mcp add saba -- saba-bible-mcp`
+- Codex: `codex mcp add saba -- saba-bible-mcp`
+
+In Cursor only, add this JSON in Settings > MCP or `.cursor/mcp.json`:
 
 ```json
 { "mcpServers": { "saba": { "command": "saba-bible-mcp" } } }
 ```
 
-The agent client spawns `saba-bible-mcp`. It speaks stdio JSON-RPC, so leave it to the client. Bible content is not in the package; `install` downloads it on first use.
+Pause the workflow and reload MCP or restart the client so it spawns the updated server. Recheck the required tools and arguments before resuming. If they are still missing or the client needs the user to finish setup, explain the next action and stop.

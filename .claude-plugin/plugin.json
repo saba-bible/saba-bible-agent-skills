@@ -1,7 +1,7 @@
 {
   "name": "saba-bible-skills",
   "version": "0.1.0",
-  "description": "Grounded Bible study skills on Saba resources: exegesis and theological reasoning that read Scripture, notes, and commentaries through the Saba MCP and cite every claim. No web search, no answers from memory.",
+  "description": "Set up a personal Saba library and study Scripture using local Saba MCP resources. Cite every claim. No web search, no answers from memory.",
   "author": {
     "name": "saba-bible",
     "url": "https://github.com/saba-bible"
@@ -16,7 +16,9 @@
     "skills"
   ],
   "skills": [
+    "./skills/saba-bible-setup",
     "./skills/saba-bible-search",
+    "./skills/saba-bible-word-study",
     "./skills/saba-bible-exegesis",
     "./skills/saba-bible-theology"
   ]
