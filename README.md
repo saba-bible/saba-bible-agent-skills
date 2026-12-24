@@ -76,7 +76,7 @@ All skills are **model-invoked**: the agent reaches for them on its own when a q
 - **[saba-bible-search](./skills/saba-bible-search/SKILL.md)**: Find verses on a topic, an exact or half-remembered phrase, or cross-references to a passage. Reads each reported verse in context, including in the reader's chosen Bible when installed.
 - **[saba-bible-word-study](./skills/saba-bible-word-study/SKILL.md)**: Show a card for each matching lemma, with tags, corpus-specific lexicon excerpts, ULT translation counts, and paged occurrences.
 - **[saba-bible-exegesis](./skills/saba-bible-exegesis/SKILL.md)**: Read a passage in context with installed critical texts or open originals, verse notes, commentaries, cross-references, and a word study when a lemma matters.
-- **[saba-bible-theology](./skills/saba-bible-theology/SKILL.md)**: Reason from Scripture, Westminster proof texts, commentaries, and relevant sections from every installed Book searched by index or local grep.
+- **[saba-bible-theology](./skills/saba-bible-theology/SKILL.md)**: Reason from Scripture, Westminster proof texts, commentaries, and relevant sections from every installed Book searched by phrase, Scripture index, or local grep.
 
 ## The grounding rule
 
@@ -98,7 +98,7 @@ Each skill carries the same contract:
 | Confessional proofs | `en_wcf`, `en_wlc`, `en_wsc` (Westminster Confession, Larger and Shorter Catechism, by proof text) | `read_commentary` |
 | Word tags and alignments | Tagged Bible verses, including NA28/UGNT, UHB, and ULT alignment; occurrences and translation counts use `en_ult` | `read_words`, `read_occurrences` |
 | Lexicon entries | Supported installed lexica, e.g. `en_ugl`, `en_uhl`, `bundled/lsj`, `bundled/bdb`, and installed personal lexica such as `bundled/bdag` | `read_lexicon` |
-| Book units | Installed Books, e.g. `book/wcf`, `book/wlc`, `book/wsc`, and `book/schaff-nicea` | `read_book`; find leads with `search_vector` or `grep_book` |
+| Book units | Installed Books, e.g. `book/wcf`, `book/wlc`, `book/wsc`, and `book/schaff-nicea` | `read_book`; find leads with `search_books`, `lookup_book_scripture`, `search_vector`, or `grep_book` |
 | Topic search | Installed Search indexes. `search-en-ult` supplies the model and ULT index; other indexes have separate catalog ids | `search_vector` |
 | Reading plans | Installed plans, e.g. `plan/mcheyne` | `reading_plan`, then `read` for the verses |
 

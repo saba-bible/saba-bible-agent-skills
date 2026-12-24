@@ -7,13 +7,13 @@ description: Theology from Scripture. Use when the user asks what the Bible teac
 
 Answer from four layers a reader can tell apart: what the texts say, what follows from them, what the confessions and commentators say, and what the resources leave open.
 
-Check for `list_resources` with `kind`, `install`, `search_vector`, `search_lexical`, `read`, `read_commentary`, `grep_book`, and `read_book`. If any is missing, follow Prerequisite. For a word study also check `read_words`, `read_occurrences`, and `read_lexicon`.
+Check for `list_resources` with `kind`, `install`, `search_vector`, `search_lexical`, `read`, `read_commentary`, `search_books`, `lookup_book_scripture`, `grep_book`, and `read_book`. If any is missing, follow Prerequisite. For a word study also check `read_words`, `read_occurrences`, and `read_lexicon`.
 
 ## The grounding rule
 
 **Allowed sources**
 
-- Output of the Saba MCP tools. Search hits and grep snippets are leads; cite a matching unit only after `read_book`.
+- Output of the Saba MCP tools. Search hits, phrase snippets, and Scripture-index links are leads; cite a matching unit only after `read_book`.
 - Files already in the user's repository (notes, position papers, prior studies).
 
 **Not allowed**: web search or fetch, any other MCP server, and recollection of systematic theologies, confessions, church history, denominational positions, or what theologians have said.
@@ -82,13 +82,14 @@ For each key passage, `read_commentary` on `en_calvin`, `en_mhc`, `en_tn`, and `
 
 ### 6. Search and read every installed Book
 
-Enumerate the `installed: true` rows from `list_resources({kind:"Book"})`; do not hardcode a list of authors or auto-install Books. For each installed Book:
+Enumerate the `installed: true` rows from `list_resources({kind:"Book"})`; do not hardcode a list of authors or auto-install Books.
 
-1. If `search_vector` declares a `resource` filter and vector search is available, target the exact Book id with `search_vector({query,resource:<Book id>,limit:20})`. Use the question and relevant sub-question or counter-case wording. Also reuse matching unscoped leads from step 3. For either result shape, accept a hit only if it has a `locus` and `hit.bookResource ?? hit.resource` exactly matches the installed Book id. Unscoped legacy hits may have bare `resource` ids; do not guess a mapping from a bare id or a similarly named index.
-2. If the Book has no usable index, the targeted call fails, or no exact match from vector search provides coverage, call `grep_book({resource:<Book id>,query:<distinctive wording>})`. Try relevant terms from the question or Scripture reads for that Book. A successful empty grep means no matching units for those terms, not that the whole Book takes no position.
-3. Deduplicate relevant leads by Book id and unit. For an index lead use `hit.bookResource ?? hit.resource` as `resource` and its `locus` as `unit`; for a grep lead use the searched Book id and its returned `unit`. Call `read_book({resource,unit})` for every matching section you may quote or cite. Use the returned text and cite `[<resource> <unit>]`. Never quote or cite a snippet instead of that read. Report individual books that could not be searched or matching units that could not be read, with ids and error or gap.
+1. Formulate several short literal phrases from the question, the sub-questions, the counter-case, and distinctive wording from the Scripture reads. Call `search_books({queries,limit:20})` once for the installed Books. If a key passage is a Bible reference, also call `lookup_book_scripture` with that book and chapter, and the verse when known. If `more` is true and some installed Book produced no hit, search again with `resources` set to those Book ids. A successful empty search means no matching units for those phrases or that reference, not that the Book takes no position.
+2. For a Book that has a search index, also keep vector leads: if `search_vector` declares a `resource` filter and vector search is available, target the exact Book id with `search_vector({query,resource:<Book id>,limit:20})`. Reuse matching unscoped leads from step 3. Accept a hit only if it has a `locus` and `hit.bookResource ?? hit.resource` exactly matches the installed Book id. Unscoped legacy hits may have bare `resource` ids; do not guess a mapping from a bare id or a similarly named index.
+3. If a Book produced no phrase or index lead, call `grep_book({resource:<Book id>,query:<distinctive wording>})` for that Book.
+4. Deduplicate relevant leads by Book id and unit. For a phrase or grep lead, call `read_book({resource,unit,query})` with the returned query on an EPUB unit, or `read_book({resource,unit})` on Markdown. For a Scripture-index link, call `read_book({resource,unit})` with the link's exact unit, and follow `rangeEnd` when present. For a vector lead, use `hit.bookResource ?? hit.resource` as `resource` and its `locus` as `unit`. Use the returned text and cite `[<resource> <unit>]`. Never quote or cite a snippet or an unread index link. Report ids in `failed` and matching units that could not be read.
 
-**Done when** every installed Book has documented index or grep coverage (or a named gap), and each cited Book unit has a successful `read_book`.
+**Done when** every installed Book has documented phrase, index, or grep coverage (or a named gap), and each cited Book unit has a successful `read_book`.
 
 ### 7. Read the user's own notes
 

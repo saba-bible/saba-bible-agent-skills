@@ -7,7 +7,7 @@ description: Exegesis of one Bible passage. Use when the user asks what a specif
 
 Exegete a passage from the text out. Every observation cites the resource and reference it came from.
 
-Check for `list_resources` with `kind`, `install`, `read`, `read_commentary`, `search_vector`, and `search_lexical`. For a word study also check `read_words`, `read_occurrences`, and `read_lexicon`; for Book witnesses check `grep_book` and `read_book`. If a required tool is missing, follow Prerequisite.
+Check for `list_resources` with `kind`, `install`, `read`, `read_commentary`, `search_vector`, and `search_lexical`. For a word study also check `read_words`, `read_occurrences`, and `read_lexicon`; for Book witnesses check `search_books`, `lookup_book_scripture`, `grep_book`, and `read_book`. If a required tool is missing, follow Prerequisite.
 
 ## The grounding rule
 
@@ -64,7 +64,7 @@ Call `read_commentary` on the passage for `en_tn`, `en_tq`, `en_mhc`, `en_calvin
 
 Where Matthew Henry, Calvin, and Keil and Delitzsch disagree, report both. A summary stays close to their words and cites the tag.
 
-When a confessional or Book witness is relevant to the passage, look up Westminster verse proofs with `read_commentary` on `en_wcf`, `en_wlc`, and `en_wsc`, installing only needed open ids. For a relevant installed Book, target its exact id with `search_vector({query,resource})` if the tool supports the filter. Use vector leads with a `locus` only when `hit.bookResource ?? hit.resource` exactly matches the Book id. If vector coverage is unavailable, use `grep_book({resource,query})` on distinctive wording. Then `read_book({resource,unit})` with the exact Book id and the matching locus or returned unit. Cite `[<book id> <unit>]` from the read, not the lead; report missing witnesses or failed reads.
+When a confessional or Book witness is relevant to the passage, look up Westminster verse proofs with `read_commentary` on `en_wcf`, `en_wlc`, and `en_wsc`, installing only needed open ids. Call `lookup_book_scripture` with the passage book and chapter, and `search_books` with distinctive wording from the passage. For a Book that has a search index, target its exact id with `search_vector({query,resource})` if the tool supports the filter. Use vector leads with a `locus` only when `hit.bookResource ?? hit.resource` exactly matches the Book id. If a Book produced no phrase or index lead, use `grep_book({resource,query})` on distinctive wording. Then `read_book` with the exact Book id and the matching locus, returned unit, or index-link unit. Pass the returned `query` on an EPUB phrase lead. Cite `[<book id> <unit>]` from the read, not the lead; report missing witnesses or failed reads.
 
 **Done when** each of those ids has notes or a recorded "no notes".
 
